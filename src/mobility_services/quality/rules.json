@@ -1,0 +1,93 @@
+{
+  "suites": [
+    {
+      "name": "silver_taxi_trips",
+      "layer": "silver",
+      "table": "taxi_trips",
+      "latest_partition": "pickup_month",
+      "expectations": [
+        {"type": "ExpectTableRowCountToBeBetween", "min_value": 100000},
+        {"type": "ExpectColumnValuesToNotBeNull", "column": "pickup_at"},
+        {"type": "ExpectColumnValuesToNotBeNull", "column": "pickup_zone_id"},
+        {"type": "ExpectColumnValuesToNotBeNull", "column": "passenger_count", "mostly": 0.7},
+        {"type": "ExpectColumnValuesToBeInSet", "column": "vendor_id", "value_set": [1, 2, 6, 7], "mostly": 0.999},
+        {"type": "ExpectColumnValuesToBeBetween", "column": "trip_distance_miles", "min_value": 0, "max_value": 100, "mostly": 0.999},
+        {"type": "ExpectColumnValuesToBeBetween", "column": "total_amount_usd", "min_value": 0, "max_value": 500, "mostly": 0.999},
+        {"type": "ExpectColumnMeanToBeBetween", "column": "trip_distance_miles", "min_value": 1, "max_value": 10},
+        {"type": "ExpectColumnMedianToBeBetween", "column": "fare_amount_usd", "min_value": 5, "max_value": 40},
+        {"type": "ExpectColumnQuantileValuesToBeBetween", "column": "trip_duration_min", "quantile_ranges": {"quantiles": [0.5, 0.95], "value_ranges": [[5, 30], [20, 90]]}},
+        {"type": "ExpectColumnMaxToBeBetween", "column": "date_key", "max_age_days": 150}
+      ]
+    },
+    {
+      "name": "silver_air_quality",
+      "layer": "silver",
+      "table": "air_quality",
+      "expectations": [
+        {"type": "ExpectTableRowCountToBeBetween", "min_value": 1000},
+        {"type": "ExpectColumnValuesToNotBeNull", "column": "value"},
+        {"type": "ExpectColumnValuesToNotBeNull", "column": "latitude", "mostly": 0.99},
+        {"type": "ExpectColumnValuesToBeInSet", "column": "parameter", "value_set": ["pm25", "no2", "o3"]},
+        {"type": "ExpectColumnValuesToBeBetween", "column": "value", "min_value": 0, "max_value": 300, "mostly": 0.999},
+        {"type": "ExpectCompoundColumnsToBeUnique", "column_list": ["sensor_id", "measured_at_utc"]},
+        {"type": "ExpectColumnMaxToBeBetween", "column": "date_key", "max_age_days": 7}
+      ]
+    },
+    {
+      "name": "silver_pm25_distribution",
+      "layer": "silver",
+      "table": "air_quality",
+      "where": {"parameter": "pm25"},
+      "expectations": [
+        {"type": "ExpectColumnMeanToBeBetween", "column": "value", "min_value": 2, "max_value": 25},
+        {"type": "ExpectColumnQuantileValuesToBeBetween", "column": "value", "quantile_ranges": {"quantiles": [0.5, 0.99], "value_ranges": [[2, 20], [5, 100]]}}
+      ]
+    },
+    {
+      "name": "silver_weather",
+      "layer": "silver",
+      "table": "weather",
+      "expectations": [
+        {"type": "ExpectColumnValuesToNotBeNull", "column": "temperature_c"},
+        {"type": "ExpectColumnValuesToBeBetween", "column": "temperature_c", "min_value": -30, "max_value": 45},
+        {"type": "ExpectColumnValuesToBeBetween", "column": "relative_humidity_pct", "min_value": 0, "max_value": 100},
+        {"type": "ExpectColumnValuesToBeBetween", "column": "wind_speed_kmh", "min_value": 0, "max_value": 150},
+        {"type": "ExpectColumnMeanToBeBetween", "column": "temperature_c", "min_value": 5, "max_value": 20},
+        {"type": "ExpectColumnDistinctValuesToContainSet", "column": "borough", "value_set": ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"]},
+        {"type": "ExpectCompoundColumnsToBeUnique", "column_list": ["borough", "observed_at"]},
+        {"type": "ExpectColumnMaxToBeBetween", "column": "date_key", "max_age_days": 10}
+      ]
+    },
+    {
+      "name": "silver_fx_rates",
+      "layer": "silver",
+      "table": "fx_rates",
+      "expectations": [
+        {"type": "ExpectColumnValuesToNotBeNull", "column": "usd_per_eur"},
+        {"type": "ExpectColumnValuesToBeBetween", "column": "usd_per_eur", "min_value": 0.8, "max_value": 1.7},
+        {"type": "ExpectColumnValuesToBeUnique", "column": "rate_date"},
+        {"type": "ExpectColumnMaxToBeBetween", "column": "date_key", "max_age_days": 10}
+      ]
+    },
+    {
+      "name": "silver_gdp",
+      "layer": "silver",
+      "table": "gdp",
+      "expectations": [
+        {"type": "ExpectColumnValuesToNotBeNull", "column": "gdp_usd"},
+        {"type": "ExpectColumnDistinctValuesToContainSet", "column": "country_code", "value_set": ["USA"]},
+        {"type": "ExpectCompoundColumnsToBeUnique", "column_list": ["country_code", "year"]}
+      ]
+    },
+    {
+      "name": "gold_fact_taxi_daily",
+      "layer": "gold",
+      "table": "fact_taxi_daily",
+      "expectations": [
+        {"type": "ExpectCompoundColumnsToBeUnique", "column_list": ["date_key", "zone_key"]},
+        {"type": "ExpectColumnValuesToBeBetween", "column": "trip_count", "min_value": 1},
+        {"type": "ExpectColumnValuesToNotBeNull", "column": "total_amount_eur"}
+      ]
+    }
+  ]
+}
