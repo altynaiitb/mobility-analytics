@@ -1,0 +1,136 @@
+{
+  "taxi_trips": {
+    "source": {"kind": "files", "path": "Files/taxi", "format": "parquet", "file_month_pattern": "(\\d{4}-\\d{2})"},
+    "columns": [
+      {"name": "vendor_id", "from": ["VendorID"], "type": "int"},
+      {"name": "pickup_at", "from": ["tpep_pickup_datetime"], "type": "timestamp"},
+      {"name": "dropoff_at", "from": ["tpep_dropoff_datetime"], "type": "timestamp"},
+      {"name": "passenger_count", "from": ["passenger_count"], "type": "int"},
+      {"name": "trip_distance_miles", "from": ["trip_distance"], "type": "double"},
+      {"name": "pickup_zone_id", "from": ["PULocationID"], "type": "int"},
+      {"name": "dropoff_zone_id", "from": ["DOLocationID"], "type": "int"},
+      {"name": "payment_type", "from": ["payment_type"], "type": "int"},
+      {"name": "fare_amount_usd", "from": ["fare_amount"], "type": "double"},
+      {"name": "tip_amount_usd", "from": ["tip_amount"], "type": "double"},
+      {"name": "tolls_amount_usd", "from": ["tolls_amount"], "type": "double"},
+      {"name": "airport_fee_usd", "from": ["Airport_fee", "airport_fee"], "type": "double"},
+      {"name": "total_amount_usd", "from": ["total_amount"], "type": "double"}
+    ],
+    "derived": {
+      "trip_duration_min": "(unix_timestamp(dropoff_at) - unix_timestamp(pickup_at)) / 60"
+    },
+    "filters": [
+      "pickup_at IS NOT NULL AND dropoff_at IS NOT NULL",
+      "date_format(pickup_at, 'yyyy-MM') = _file_month",
+      "trip_duration_min > 0 AND trip_duration_min <= 1440",
+      "trip_distance_miles >= 0 AND trip_distance_miles <= 500",
+      "fare_amount_usd >= 0 AND fare_amount_usd <= 5000",
+      "total_amount_usd >= 0 AND total_amount_usd <= 10000",
+      "pickup_zone_id BETWEEN 1 AND 265"
+    ],
+    "keys": ["vendor_id", "pickup_at", "dropoff_at", "pickup_zone_id", "dropoff_zone_id", "trip_distance_miles", "total_amount_usd"],
+    "time_column": "pickup_at",
+    "partition_by": ["pickup_month"]
+  },
+  "air_quality": {
+    "source": {"kind": "table", "path": "Tables/openaq_hourly"},
+    "columns": [
+      {"name": "location_id", "from": ["location_id"], "type": "bigint"},
+      {"name": "location_name", "from": ["location_name"], "type": "string"},
+      {"name": "latitude", "from": ["latitude"], "type": "double"},
+      {"name": "longitude", "from": ["longitude"], "type": "double"},
+      {"name": "sensor_id", "from": ["sensor_id"], "type": "bigint"},
+      {"name": "parameter", "from": ["parameter"], "type": "string"},
+      {"name": "unit", "from": ["unit"], "type": "string"},
+      {"name": "measured_at_utc", "from": ["datetime_utc"], "type": "timestamp"},
+      {"name": "value", "from": ["value"], "type": "double"}
+    ],
+    "derived": {
+      "parameter": "lower(parameter)",
+      "measured_at": "from_utc_timestamp(measured_at_utc, 'America/New_York')",
+      "value": "CASE WHEN unit = 'ppm' THEN value * 1000 WHEN parameter = 'no2' AND unit LIKE '%g/m%' THEN value / 1.88 WHEN parameter = 'o3' AND unit LIKE '%g/m%' THEN value / 1.96 ELSE value END",
+      "unit": "CASE WHEN parameter = 'pm25' THEN 'µg/m³' ELSE 'ppb' END"
+    },
+    "filters": [
+      "measured_at IS NOT NULL",
+      "parameter IN ('pm25', 'no2', 'o3')",
+      "value >= 0 AND value <= 1000"
+    ],
+    "keys": ["sensor_id", "measured_at_utc"],
+    "time_column": "measured_at",
+    "partition_by": ["year"]
+  },
+  "weather": {
+    "source": {"kind": "table", "path": "Tables/weather_hourly"},
+    "columns": [
+      {"name": "borough", "from": ["borough"], "type": "string"},
+      {"name": "observed_at", "from": ["observed_at"], "type": "timestamp"},
+      {"name": "temperature_c", "from": ["temperature_2m"], "type": "double"},
+      {"name": "relative_humidity_pct", "from": ["relative_humidity_2m"], "type": "double"},
+      {"name": "precipitation_mm", "from": ["precipitation"], "type": "double"},
+      {"name": "snowfall_cm", "from": ["snowfall"], "type": "double"},
+      {"name": "wind_speed_kmh", "from": ["wind_speed_10m"], "type": "double"}
+    ],
+    "derived": {},
+    "filters": [
+      "observed_at IS NOT NULL AND temperature_c IS NOT NULL",
+      "temperature_c BETWEEN -50 AND 55",
+      "precipitation_mm >= 0"
+    ],
+    "keys": ["borough", "observed_at"],
+    "time_column": "observed_at",
+    "partition_by": ["year"]
+  },
+  "fx_rates": {
+    "source": {"kind": "table", "path": "Tables/ecb_fx"},
+    "columns": [
+      {"name": "rate_date", "from": ["TIME_PERIOD"], "type": "date"},
+      {"name": "usd_per_eur", "from": ["OBS_VALUE"], "type": "double"}
+    ],
+    "derived": {},
+    "filters": ["rate_date IS NOT NULL", "usd_per_eur > 0"],
+    "keys": ["rate_date"],
+    "time_column": "rate_date",
+    "partition_by": []
+  },
+  "gdp": {
+    "source": {"kind": "table", "path": "Tables/worldbank_gdp"},
+    "columns": [
+      {"name": "country_code", "from": ["country_code"], "type": "string"},
+      {"name": "country_name", "from": ["country_name"], "type": "string"},
+      {"name": "year", "from": ["year"], "type": "int"},
+      {"name": "gdp_usd", "from": ["gdp_usd"], "type": "double"}
+    ],
+    "derived": {},
+    "filters": ["year IS NOT NULL", "gdp_usd > 0"],
+    "keys": ["country_code", "year"],
+    "time_column": null,
+    "partition_by": []
+  },
+  "taxi_zones": {
+    "source": {"kind": "files", "path": "Files/reference", "format": "csv", "file_month_pattern": null},
+    "columns": [
+      {"name": "zone_id", "from": ["LocationID"], "type": "int"},
+      {"name": "borough", "from": ["Borough"], "type": "string"},
+      {"name": "zone_name", "from": ["Zone"], "type": "string"},
+      {"name": "service_zone", "from": ["service_zone"], "type": "string"}
+    ],
+    "derived": {},
+    "filters": ["zone_id IS NOT NULL"],
+    "keys": ["zone_id"],
+    "time_column": null,
+    "partition_by": []
+  },
+  "zone_shapes": {
+    "source": {"kind": "table", "path": "Tables/taxi_zone_shapes"},
+    "columns": [
+      {"name": "zone_id", "from": ["zone_id"], "type": "int"},
+      {"name": "geometry_json", "from": ["geometry_json"], "type": "string"}
+    ],
+    "derived": {},
+    "filters": ["zone_id IS NOT NULL AND geometry_json IS NOT NULL"],
+    "keys": ["zone_id", "geometry_json"],
+    "time_column": null,
+    "partition_by": []
+  }
+}
