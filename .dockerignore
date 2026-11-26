@@ -1,0 +1,7 @@
+.git
+.env
+.auth
+.venv
+venv
+.lakehouse
+**/__pycache__
