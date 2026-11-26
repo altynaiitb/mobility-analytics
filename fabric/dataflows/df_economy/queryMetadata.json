@@ -1,0 +1,49 @@
+{
+  "formatVersion": "202502",
+  "name": "df_economy",
+  "queriesMetadata": {
+    "MonthsToLoad": {
+      "queryId": "acf21360-51ca-54cb-adc7-3efc77f6c0a0",
+      "queryName": "MonthsToLoad",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "LagMonths": {
+      "queryId": "f19aca18-4647-591f-8764-95cb04a9fc82",
+      "queryName": "LagMonths",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "StartDate": {
+      "queryId": "34602e5f-e354-542d-b5cc-2e7d9b0383d2",
+      "queryName": "StartDate",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "worldbank_gdp": {
+      "queryId": "36126148-158b-5c16-b4fe-cd9bf62adc49",
+      "queryName": "worldbank_gdp",
+      "isHidden": false,
+      "loadEnabled": true
+    },
+    "worldbank_gdp_DataDestination": {
+      "queryId": "d493f691-a86d-5ac2-9caa-8e19ecb5c207",
+      "queryName": "worldbank_gdp_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    },
+    "ecb_fx": {
+      "queryId": "f23107e0-910e-5288-996c-14610492708c",
+      "queryName": "ecb_fx",
+      "isHidden": false,
+      "loadEnabled": true
+    },
+    "ecb_fx_DataDestination": {
+      "queryId": "4c0b3503-8ad6-5bdc-818d-9460ff605e08",
+      "queryName": "ecb_fx_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    }
+  },
+  "fastCombine": true
+}

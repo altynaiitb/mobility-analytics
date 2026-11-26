@@ -1,0 +1,37 @@
+{
+  "formatVersion": "202502",
+  "name": "df_weather",
+  "queriesMetadata": {
+    "MonthsToLoad": {
+      "queryId": "60f9d332-da94-5db6-91bb-5f5b1d4eb97e",
+      "queryName": "MonthsToLoad",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "LagMonths": {
+      "queryId": "3b607d23-d80b-514d-ad1f-92dc1e6f074d",
+      "queryName": "LagMonths",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "StartDate": {
+      "queryId": "dc7d27ae-388f-54bb-84c8-5530bd944682",
+      "queryName": "StartDate",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "weather_hourly": {
+      "queryId": "5008d929-7ca1-5570-8fa6-c2a81b0c1901",
+      "queryName": "weather_hourly",
+      "isHidden": false,
+      "loadEnabled": true
+    },
+    "weather_hourly_DataDestination": {
+      "queryId": "cb0f7e71-e04b-5728-8d3f-6911f0fda708",
+      "queryName": "weather_hourly_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    }
+  },
+  "fastCombine": true
+}

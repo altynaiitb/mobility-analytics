@@ -1,0 +1,19 @@
+{
+  "formatVersion": "202502",
+  "name": "df_reference",
+  "queriesMetadata": {
+    "taxi_zone_shapes": {
+      "queryId": "8ea0646d-0971-5502-98b4-ddcdf1d03bb5",
+      "queryName": "taxi_zone_shapes",
+      "isHidden": false,
+      "loadEnabled": true
+    },
+    "taxi_zone_shapes_DataDestination": {
+      "queryId": "5f44a481-ab39-5453-984d-6c3015cd3ff1",
+      "queryName": "taxi_zone_shapes_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    }
+  },
+  "fastCombine": true
+}

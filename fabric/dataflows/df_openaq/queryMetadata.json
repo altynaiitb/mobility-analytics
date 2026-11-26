@@ -1,0 +1,55 @@
+{
+  "formatVersion": "202502",
+  "name": "df_openaq",
+  "queriesMetadata": {
+    "MonthsToLoad": {
+      "queryId": "1a7a35c9-36b6-553a-ac25-f20aaa8e1eb0",
+      "queryName": "MonthsToLoad",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "LagMonths": {
+      "queryId": "601c8d3e-4ade-5a8c-a1db-cf9da14579a0",
+      "queryName": "LagMonths",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "OpenAqApiKey": {
+      "queryId": "e7271481-5b20-5378-81f8-308929e998cd",
+      "queryName": "OpenAqApiKey",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "StartDate": {
+      "queryId": "05164361-ea64-51b8-a882-39f1b1d56daa",
+      "queryName": "StartDate",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "OpenAqRequest": {
+      "queryId": "57c936da-5b0e-5e3c-a568-50f3811a46c5",
+      "queryName": "OpenAqRequest",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "OpenAqPages": {
+      "queryId": "84f57f4d-86c9-5bc6-ac81-17f1f46c3858",
+      "queryName": "OpenAqPages",
+      "isHidden": false,
+      "loadEnabled": false
+    },
+    "openaq_hourly": {
+      "queryId": "0ce4e35d-1f9b-5aa4-abab-5488b0a80151",
+      "queryName": "openaq_hourly",
+      "isHidden": false,
+      "loadEnabled": true
+    },
+    "openaq_hourly_DataDestination": {
+      "queryId": "00f09409-3bb6-54be-bf19-acc45832bad1",
+      "queryName": "openaq_hourly_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    }
+  },
+  "fastCombine": true
+}
