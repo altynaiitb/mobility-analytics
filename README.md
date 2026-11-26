@@ -1,6 +1,6 @@
-# NYC mobility, air quality, weather and economy analytics
+# NYC mobility analytics
 
-A medallion analytics platform on Microsoft Fabric that combines NYC yellow taxi trips, OpenAQ air quality, World Bank GDP and ECB exchange rates, with weather data, a TimescaleDB and Grafana integration, and Great Expectations reports delivered by a Telegram bot.
+Microsoft Fabric project that loads NYC yellow taxi trips, OpenAQ air quality, weather, World Bank GDP and ECB exchange rates into Bronze, Silver and Gold layers. It also copies weather data to TimescaleDB for Grafana and runs Great Expectations checks from a Telegram bot.
 
 ```mermaid
 flowchart LR
@@ -79,16 +79,16 @@ flowchart LR
 | Average revenue per trip in USD and EUR and the FX effect | Economic dashboard, `revenue_fx_monthly`, `dbo.vw_RevenueFxMonthly` |
 | Mobility and economic growth against environmental quality | Economic dashboard, `yearly_trends`, `dbo.vw_YearlyTrends` |
 
-Correlation does not prove causation: weather, season and sources of pollution other than taxis affect the measurements. Station coverage is sparse, so zone results exist only for zones that contain a station. Partial years are compared by daily averages and still carry seasonal bias.
+Limitations: the correlations do not show that taxis cause the pollution, because weather, season and other sources also affect it. There are few stations, so only zones with a station have zone results. Partial years are compared by daily averages, so season still affects the comparison.
 
-## Extending the platform with a new dataset
+## Adding a new dataset
 
-Weather was added through the same steps that apply to traffic sensors, energy or any other open dataset.
+Weather was added this way. Traffic sensors or energy data would follow the same steps.
 
 1. Land the raw data in `lh_bronze` with a dataflow or a pipeline copy activity.
-2. Add an entry to [datasets.json](src/mobility_platform/config/datasets.json): source, column mapping and types, derived columns, filters, unique keys, time column and partitions. The Silver engine needs no code changes.
+2. Add an entry to [datasets.json](src/mobility_platform/config/datasets.json): source, column mapping and types, derived columns, filters, unique keys, time column and partitions. No Silver code changes are needed.
 3. If the data belongs in the model, add a builder in `src/mobility_platform/gold` and register it in `gold/pipeline.py`.
-4. Add a suite to [rules.json](src/mobility_services/quality/rules.json). The bot picks it up without code changes.
+4. Add a suite to [rules.json](src/mobility_services/quality/rules.json). The bot reads it from this file.
 
 ## Integrations
 
@@ -105,7 +105,7 @@ Fill in `.env` before building. The `login` command prints a device code; sign i
 
 ### Weather in TimescaleDB and Grafana
 
-`weather-sync` copies `weather_enriched_hourly` (weather joined with taxi demand and pollution) into a TimescaleDB hypertable every `SYNC_INTERVAL_MINUTES`. The copy is idempotent: only new or changed rows are written. Grafana is available at http://localhost:3000 (user `admin`), dashboard **Mobility → NYC weather, mobility and air quality**. Select a time range that contains your data.
+`weather-sync` copies `weather_enriched_hourly` (weather joined with taxi demand and pollution) into a TimescaleDB hypertable every `SYNC_INTERVAL_MINUTES`. Only new or changed rows are written. Grafana is available at http://localhost:3000 (user `admin`), dashboard **Mobility → NYC weather, mobility and air quality**. Select a time range that contains your data.
 
 ### Data quality bot
 

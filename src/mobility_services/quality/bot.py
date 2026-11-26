@@ -60,12 +60,12 @@ class QualityBot:
         if unknown:
             self.telegram.send_message(chat_id, f"Unknown suite: {escape(', '.join(unknown))}. Try /suites")
             return
-        self.telegram.send_message(chat_id, "⏳ Running data quality checks…")
+        self.telegram.send_message(chat_id, "Running data quality checks...")
         try:
             reports = self.evaluate(requested or None)
         except Exception as error:
             logger.exception("Quality run failed")
-            self.telegram.send_message(chat_id, f"❌ Quality run failed: {type(error).__name__}")
+            self.telegram.send_message(chat_id, f"Quality run failed: {type(error).__name__}")
             return
         created_at = datetime.now(UTC)
         self.telegram.send_message(chat_id, summary(reports))

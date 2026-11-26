@@ -1,4 +1,4 @@
-# Governance policies
+# Governance
 
 ## Ownership and access
 
@@ -8,7 +8,7 @@
 | Analyst | Warehouse read access, filtered by borough | Builds reports on the star schema |
 | Viewer | Dashboards only | Consumes results |
 
-- Access is granted to named users and follows the least privilege principle.
+- Access is given to specific users, only as much as their role needs.
 - Borough-level row-level security is defined in `warehouse/04_row_level_security.sql`. A user sees fact rows only for the boroughs listed in `security.UserBorough`. The value `ALL` grants every borough.
 - The identity that runs the pipeline needs the `ALL` entry, because the load procedure replaces every fact row.
 
@@ -24,7 +24,7 @@
 ## Data quality
 
 - Rules are versioned in `src/mobility_services/quality/rules.json`.
-- Silver filters remove records that can never be valid. Great Expectations suites detect unexpected completeness, range, uniqueness, distribution and freshness changes.
+- Silver filters drop invalid records. Great Expectations checks missing values, ranges, duplicates, distributions and freshness.
 - Any allowed chat can request a report with `/quality`. A failed check is investigated before the data is used for decisions.
 
 ## Refresh and retention
@@ -39,9 +39,9 @@
 - Secrets are never committed. External services read them from `.env`, which Git ignores.
 - The OpenAQ key is injected into the `df_openaq` parameter during deployment. If workspace items are ever committed through Fabric Git integration, exclude that dataflow or replace the parameter first.
 
-## Sensitivity and licensing
+## Licensing
 
-All sources are public open data without personal identifiers. Attribute NYC TLC, NYC Open Data, OpenAQ, Open-Meteo, the European Central Bank and the World Bank when publishing results.
+All sources are public and contain no personal data. Attribute NYC TLC, NYC Open Data, OpenAQ, Open-Meteo, the European Central Bank and the World Bank when publishing results.
 
 ## Lineage
 

@@ -83,7 +83,7 @@ Grain: one borough and hour. Source: Open-Meteo archive API.
 
 ### fx_rates
 
-Grain: one ecb publication date. Source: ECB Data Portal.
+Grain: one ECB publication date. Source: ECB Data Portal.
 
 | Column | Type | Description |
 |---|---|---|

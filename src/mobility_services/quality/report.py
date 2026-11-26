@@ -17,23 +17,23 @@ def summary(reports: list[SuiteReport]) -> str:
     passed, total, broken = totals(reports)
     healthy = all(report.success for report in reports)
     lines = [
-        f"{'✅' if healthy else '❌'} <b>Data quality report</b>",
+        f"<b>Data quality: {'OK' if healthy else 'FAILED'}</b>",
         f"{passed} of {total} checks passed in {len(reports)} suites",
     ]
     if broken:
         lines.append(f"{broken} suites could not be evaluated")
     for report in reports:
-        mark = "✅" if report.success else "❌"
+        mark = "OK" if report.success else "FAIL"
         lines.append(f"\n{mark} <b>{escape(report.name)}</b> ({report.rows:,} rows)")
         if report.error:
             lines.append(escape(report.error))
         for check in report.failures:
             name = check.expectation.removeprefix("expect_").replace("_", " ")
-            lines.append(f"• {escape(check.column)}: {escape(name)}. {escape(check.details[:150])}")
+            lines.append(f"- {escape(check.column)}: {escape(name)}. {escape(check.details[:150])}")
     text = ""
     for line in lines:
         if len(text) + len(line) > MESSAGE_LIMIT:
-            return f"{text}\n… the full list is in the attached report"
+            return f"{text}\n... the full list is in the attached report"
         text = f"{text}\n{line}" if text else line
     return text
 
